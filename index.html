@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="he">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>VISCA BARCA - ליגת ההימורים</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --barca-blue:#004D98;--barca-red:#A50044;--barca-gold:#EDBB00;
+    --bg:#0a0a0f;--surface:#13131a;--surface2:#1c1c28;--border:#2a2a3a;
+    --text:#f0f0f0;--muted:#888;--font-display:'Bebas Neue',sans-serif;--font-body:'DM Sans',sans-serif;
+  }
+  html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--font-body);margin:0}
+  body{max-width:480px;margin:0 auto;padding:0 0 80px;min-height:100vh}
+  .header{background:linear-gradient(135deg,var(--barca-blue) 0%,#001f4d 60%,var(--barca-red) 100%);padding:24px 16px 18px;position:relative;overflow:hidden}
+  .header::before{content:'';position:absolute;top:-20px;right:-20px;width:120px;height:120px;border-radius:50%;background:rgba(237,187,0,0.12)}
+  .header-title{font-family:var(--font-display);font-size:32px;letter-spacing:2px;color:#fff;line-height:1}
+  .header-sub{font-size:12px;color:rgba(255,255,255,0.6);margin-top:4px;letter-spacing:1px}
+  .badge{background:var(--barca-gold);color:#000;font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px;display:inline-block;margin-top:8px;letter-spacing:1px}
+  .tabs{display:flex;background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10}
+  .tab{flex:1;padding:13px 0;text-align:center;font-size:12px;font-weight:500;color:var(--muted);cursor:pointer;transition:all .2s;border-bottom:2px solid transparent;letter-spacing:.5px}
+  .tab.active{color:var(--barca-gold);border-bottom-color:var(--barca-gold)}
+  .section{display:none;padding:16px}
+  .section.active{display:block}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:12px}
+  .card-title{font-family:var(--font-display);font-size:16px;letter-spacing:1px;color:var(--barca-gold);margin-bottom:12px}
+  label{font-size:12px;color:var(--muted);display:block;margin-bottom:4px;margin-top:10px;letter-spacing:.5px}
+  input,select{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--font-body);font-size:14px;padding:10px 12px;outline:none;-webkit-appearance:none}
+  input:focus,select:focus{border-color:var(--barca-blue)}
+  input[type=number]{-moz-appearance:textfield}
+  input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none}
+  .btn{width:100%;padding:13px;border-radius:10px;border:none;font-family:var(--font-display);font-size:18px;letter-spacing:2px;cursor:pointer;transition:all .15s;margin-top:14px}
+  .btn-primary{background:linear-gradient(135deg,var(--barca-blue),var(--barca-red));color:#fff}
+  .btn-primary:active{opacity:.85;transform:scale(.98)}
+  .btn-sm{width:auto;padding:6px 14px;font-size:13px;border-radius:8px;margin-top:0;font-family:var(--font-body);font-weight:600;border:none;cursor:pointer}
+  .btn-danger{background:var(--barca-red);color:#fff}
+  .btn-ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+  .leaderboard-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+  .leaderboard-row:last-child{border-bottom:none}
+  .rank{font-family:var(--font-display);font-size:22px;width:28px;text-align:center;color:var(--muted)}
+  .rank.gold{color:var(--barca-gold)}
+  .rank.silver{color:#aaa}
+  .rank.bronze{color:#cd7f32}
+  .avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px;flex-shrink:0}
+  .player-name{flex:1;font-size:14px;font-weight:500}
+  .pts-badge{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:4px 12px;font-size:13px;font-weight:600;color:var(--barca-gold)}
+  .pts-breakdown{font-size:11px;color:var(--muted);margin-top:2px}
+  .match-row{background:var(--surface2);border-radius:10px;padding:12px;margin-bottom:8px}
+  .match-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+  .match-label{font-size:13px;font-weight:500}
+  .match-date{font-size:11px;color:var(--muted);margin-top:2px}
+  .score-display{font-family:var(--font-display);font-size:24px;text-align:center;letter-spacing:2px;color:#fff;padding:6px 0}
+  .result-tag{display:inline-block;padding:3px 10px;border-radius:6px;font-size:11px;font-weight:600;letter-spacing:.5px}
+  .result-w{background:rgba(0,200,100,0.15);color:#00c864}
+  .result-d{background:rgba(237,187,0,0.15);color:var(--barca-gold)}
+  .result-l{background:rgba(165,0,68,0.2);color:#ff4488}
+  .bet-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)}
+  .bet-row:last-child{border-bottom:none}
+  .bet-name{font-size:12px;flex:1;color:var(--muted)}
+  .bet-score{font-size:13px;font-weight:600;min-width:40px;text-align:center}
+  .pts-pill{font-size:11px;padding:2px 8px;border-radius:20px;font-weight:600}
+  .pts-4{background:rgba(0,200,100,0.15);color:#00c864}
+  .pts-2{background:rgba(237,187,0,0.15);color:var(--barca-gold)}
+  .pts-1{background:rgba(100,100,200,0.15);color:#8888ff}
+  .pts-0{background:var(--surface);color:var(--muted)}
+  .pts-def{background:rgba(165,0,68,0.1);color:#ff4488}
+  .empty-state{text-align:center;padding:40px 20px;color:var(--muted);font-size:14px}
+  .setup-player{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .setup-player span{flex:1;font-size:14px}
+  .toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#1e3a1e;color:#4caf50;border:1px solid #4caf50;border-radius:10px;padding:10px 20px;font-size:13px;font-weight:500;opacity:0;transition:opacity .3s;pointer-events:none;z-index:999;white-space:nowrap}
+  .toast.show{opacity:1}
+  .avail-colors{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .color-dot{width:26px;height:26px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:all .2s}
+  .color-dot.selected{border-color:#fff;transform:scale(1.15)}
+  .stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+  .stat-box{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px;text-align:center}
+  .stat-num{font-family:var(--font-display);font-size:26px;color:var(--barca-gold)}
+  .stat-lbl{font-size:10px;color:var(--muted);margin-top:2px;letter-spacing:.5px}
+  .token-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border)}
+  .token-row:last-child{border-bottom:none}
+  .token-name{font-size:12px;flex:1;color:var(--text)}
+  .token-badge{font-size:11px;padding:2px 8px;border-radius:20px;background:rgba(0,200,100,0.12);color:#00c864;font-weight:600}
+  .token-used{background:rgba(165,0,68,0.1);color:#ff4488}
+  select option{background:var(--surface2);color:var(--text)}
+  .section-label{font-family:var(--font-display);font-size:14px;letter-spacing:1px;color:var(--muted);margin-bottom:8px}
+  .score-input-sm{width:48px;text-align:center;font-family:'Bebas Neue',sans-serif;font-size:20px;padding:6px;background:var(--surface);border:1px solid var(--border);border-radius:8px;color:var(--text);outline:none}
+  .score-input-sm:focus{border-color:var(--barca-blue)}
+  .score-input-lg{text-align:center;font-family:'Bebas Neue',sans-serif;font-size:22px;padding:8px;background:var(--surface);border:1px solid var(--border);border-radius:8px;color:var(--text);outline:none;width:56px}
+  .score-input-lg:focus{border-color:var(--barca-blue)}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-title">VISCA BARCA</div>
+  <div class="header-sub">OFFICIAL BETTING LEAGUE · ליגת ההימורים הרשמית</div>
+  <div class="badge">SEASON TRACKER</div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('leaderboard')">LEAGUE</div>
+  <div class="tab" onclick="switchTab('fixtures')">MATCHES</div>
+  <div class="tab" onclick="switchTab('history')">HISTORY</div>
+  <div class="tab" onclick="switchTab('setup')">SETUP</div>
+</div>
+
+<div id="tab-leaderboard" class="section active">
+  <div class="card">
+    <div class="card-title">SEASON STANDINGS</div>
+    <div id="leaderboard-list"></div>
+  </div>
+  <div class="stat-grid" id="season-stats"></div>
+</div>
+
+<div id="tab-fixtures" class="section">
+  <div id="fixtures-list"></div>
+</div>
+
+<div id="tab-history" class="section">
+  <div id="history-list"></div>
+</div>
+
+<div id="tab-setup" class="section">
+  <div class="card">
+    <div class="card-title">FIXTURES</div>
+    <button class="btn btn-primary" onclick="fetchFixtures()" style="margin-top:0">REFRESH FIXTURES</button>
+  </div>
+  <div class="card">
+    <div class="card-title">PLAYERS</div>
+    <div id="player-setup-list"></div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <input type="text" id="new-player-name" placeholder="Player name" style="flex:1">
+      <button class="btn-sm btn-primary" onclick="addPlayer()" style="padding:10px 16px;font-size:14px">ADD</button>
+    </div>
+    <div class="avail-colors" id="color-picker"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">TOKENS</div>
+    <div id="token-list"></div>
+  </div>
+  <div class="card" style="border-color:var(--barca-red)">
+    <div class="card-title" style="color:var(--barca-red)">DANGER ZONE</div>
+    <button class="btn btn-sm btn-danger" onclick="resetSeason()" style="width:100%;margin-top:8px;padding:11px;font-size:14px">RESET ENTIRE SEASON</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const COLORS=[
+  {hex:'#004D98'},{hex:'#A50044'},{hex:'#EDBB00'},
+  {hex:'#00b894'},{hex:'#e17055'},{hex:'#a29bfe'},
+  {hex:'#fd79a8'},{hex:'#55efc4'}
+];
+const BARCA_ESPN_ID='83';
+
+let state=JSON.parse(localStorage.getItem('viscabarca2')||'null')||{
+  players:[
+    {id:1,name:'Ofek',color:'#004D98',tokens:{stink:true,diarrhea:true}},
+    {id:2,name:'Roei',color:'#A50044',tokens:{stink:true,diarrhea:true}},
+    {id:3,name:'Or',color:'#EDBB00',tokens:{stink:true,diarrhea:true}}
+  ],
+  matches:[],
+  nextId:4
+};
+if(!state.fixtures)state.fixtures=[];
+if(!state.pendingBets)state.pendingBets={};
+state.players.forEach(function(p){if(p.bonusPts==null)p.bonusPts=0;});
+
+let editingPlayerId=null;
+let editingResultKey=null; // "matchId-pid"
+
+function save(){localStorage.setItem('viscabarca2',JSON.stringify(state))}
+function initials(n){return n.slice(0,2).toUpperCase()}
+function getResult(b,o){
+  if(b>o)return{tag:'W',cls:'result-w'};
+  if(b===o)return{tag:'D',cls:'result-d'};
+  return{tag:'L',cls:'result-l'};
+}
+function sqDist(bh,ba,ah,aa){return(bh-ah)**2+(ba-aa)**2;}
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2200);
+}
+function isBetOpen(f){
+  const kickoff=new Date(f.utcDate).getTime();
+  const now=Date.now();
+  return now>=kickoff-3600000&&now<kickoff;
+}
+
+function switchTab(tab){
+  const tabs=['leaderboard','fixtures','history','setup'];
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',tabs[i]===tab));
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  if(tab==='leaderboard')renderLeaderboard();
+  if(tab==='fixtures')renderFixtures();
+  if(tab==='history')renderHistory();
+  if(tab==='setup')renderSetup();
+}
+
+function renderLeaderboard(){
+  const scores={};
+  state.players.forEach(function(p){scores[p.id]={matchPts:0,exact:0,closest:0,matches:0};});
+  state.matches.forEach(function(m){
+    m.results.forEach(function(r){
+      if(!scores[r.pid])return;
+      scores[r.pid].matchPts+=r.pts;
+      scores[r.pid].matches++;
+      if(r.type==='exact')scores[r.pid].exact++;
+      if(r.type==='closest')scores[r.pid].closest++;
+    });
+  });
+  // total = match pts + bonus
+  state.players.forEach(function(p){scores[p.id].pts=scores[p.id].matchPts+(p.bonusPts||0);});
+  const sorted=state.players.slice().sort(function(a,b){
+    const sa=scores[a.id],sb=scores[b.id];
+    if(sb.pts!==sa.pts)return sb.pts-sa.pts;
+    if(sb.exact!==sa.exact)return sb.exact-sa.exact;
+    return sb.closest-sa.closest;
+  });
+  const rankCls=['gold','silver','bronze'];
+  document.getElementById('leaderboard-list').innerHTML=sorted.length?sorted.map(function(p,i){
+    const s=scores[p.id];
+    const bonus=p.bonusPts||0;
+    const bonusStr=bonus!==0?(' · <span style="color:var(--barca-gold)">'+(bonus>0?'+':'')+bonus+' bonus</span>'):'';
+    const breakdown=s.exact+' exact · '+s.closest+' close · '+s.matches+' games'+bonusStr;
+    const isEditing=editingPlayerId===p.id;
+    const ptsBadge=isEditing
+      ?'<input type="number" id="bonus-input-'+p.id+'" value="'+bonus+'" style="width:58px;text-align:center;font-family:\'Bebas Neue\',sans-serif;font-size:18px;padding:4px 6px;background:var(--surface2);border:1px solid var(--barca-gold);border-radius:8px;color:var(--text);outline:none;-moz-appearance:textfield">'
+        +'<button onclick="setBonus('+p.id+')" style="background:var(--barca-gold);color:#000;border:none;border-radius:8px;padding:5px 10px;font-weight:700;font-size:14px;cursor:pointer;margin-left:4px">✓</button>'
+      :'<div class="pts-badge" style="cursor:pointer" onclick="toggleEditPlayer('+p.id+')">'+s.pts+' pts</div>';
+    return'<div class="leaderboard-row">'
+      +'<div class="rank '+(rankCls[i]||'')+'">'+( i+1)+'</div>'
+      +'<div class="avatar" style="background:'+p.color+'22;color:'+p.color+';border:1.5px solid '+p.color+'66">'+initials(p.name)+'</div>'
+      +'<div style="flex:1"><div class="player-name">'+p.name+'</div><div class="pts-breakdown">'+breakdown+'</div></div>'
+      +ptsBadge
+      +'</div>';
+  }).join(''):'<div class="empty-state">No matches yet</div>';
+  const allPts=Object.values(scores);
+  document.getElementById('season-stats').innerHTML=
+    '<div class="stat-box"><div class="stat-num">'+state.matches.length+'</div><div class="stat-lbl">MATCHES</div></div>'
+    +'<div class="stat-box"><div class="stat-num">'+allPts.reduce(function(s,x){return s+x.exact;},0)+'</div><div class="stat-lbl">EXACT SCORES</div></div>'
+    +'<div class="stat-box"><div class="stat-num">'+allPts.reduce(function(a,b){return a.pts>b.pts?a:b;},{pts:0}).pts+'</div><div class="stat-lbl">TOP SCORE</div></div>';
+}
+
+function toggleEditPlayer(pid){
+  editingPlayerId=(editingPlayerId===pid)?null:pid;
+  renderLeaderboard();
+}
+function setBonus(pid){
+  const val=parseInt(document.getElementById('bonus-input-'+pid).value);
+  if(isNaN(val)){toast('Enter a number');return;}
+  const p=state.players.find(function(x){return x.id===pid;});
+  if(p){p.bonusPts=val;save();}
+  editingPlayerId=null;
+  renderLeaderboard();
+}
+
+// ── FIXTURES ──────────────────────────────────────────────
+function normalizeESPNEvent(event,competitionName){
+  const comp=event.competitions[0];
+  if(!comp)return null;
+  const home=comp.competitors.find(function(c){return c.homeAway==='home';});
+  const away=comp.competitors.find(function(c){return c.homeAway==='away';});
+  if(!home||!away)return null;
+  const isHome=home.team.id===BARCA_ESPN_ID;
+  const barcaTeam=isHome?home:away;
+  const oppTeam=isHome?away:home;
+  // Skip if neither team is Barcelona
+  if(home.team.id!==BARCA_ESPN_ID&&away.team.id!==BARCA_ESPN_ID)return null;
+  const completed=comp.status&&comp.status.type&&comp.status.type.completed;
+  function parseScore(s){if(s==null)return null;if(typeof s==='object')return s.value!=null?s.value:null;const n=parseInt(s);return isNaN(n)?null:n;}
+  const barcaScore=completed?parseScore(barcaTeam.score):null;
+  const oppScore=completed?parseScore(oppTeam.score):null;
+  const league=event.league&&event.league.name?event.league.name:(competitionName||'');
+  return{
+    id:event.id,
+    utcDate:event.date,
+    status:completed?'FINISHED':'SCHEDULED',
+    isHome,
+    opponent:oppTeam.team.displayName,
+    competition:league,
+    score:{barca:barcaScore,opp:oppScore}
+  };
+}
+
+async function fetchESPNSchedule(slug){
+  const r=await fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/'+slug+'/teams/'+BARCA_ESPN_ID+'/schedule?season=2025');
+  const d=await r.json();
+  return(d.events||[]).map(function(e){return normalizeESPNEvent(e,null);}).filter(Boolean);
+}
+
+async function fetchESPNUpcoming(slug){
+  const today=new Date();
+  const end=new Date(today.getTime()+90*24*60*60*1000);
+  const fmt=function(d){return d.toISOString().slice(0,10).replace(/-/g,'');};
+  const r=await fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/'+slug+'/scoreboard?dates='+fmt(today)+'-'+fmt(end)+'&limit=100');
+  const d=await r.json();
+  return(d.events||[]).map(function(e){return normalizeESPNEvent(e,null);}).filter(Boolean);
+}
+
+async function fetchFixtures(){
+  const el=document.getElementById('fixtures-list');
+  if(el)el.innerHTML='<div class="empty-state">Loading fixtures...</div>';
+  try{
+    const results=await Promise.allSettled([
+      fetchESPNSchedule('esp.1'),
+      fetchESPNSchedule('uefa.champions'),
+      fetchESPNSchedule('esp.copa_del_rey'),
+      fetchESPNUpcoming('esp.1'),
+      fetchESPNUpcoming('uefa.champions')
+    ]);
+    const all=results.flatMap(function(r){return r.status==='fulfilled'?r.value:[];});
+    const seen=new Set();
+    state.fixtures=all.filter(function(f){
+      if(seen.has(f.id))return false;
+      seen.add(f.id);
+      return true;
+    });
+    save();
+    toast('Fixtures loaded! ('+state.fixtures.length+')');
+    renderFixtures();
+  }catch(e){
+    toast('Failed to load fixtures');
+    if(el)el.innerHTML='<div class="empty-state">Failed to load fixtures. Check connection.</div>';
+  }
+}
+
+function renderFixtures(){
+  const el=document.getElementById('fixtures-list');
+  if(!el)return;
+  if(!state.fixtures.length){
+    el.innerHTML='<div class="empty-state">No fixtures loaded.<br><br>Go to SETUP → REFRESH FIXTURES</div>';
+    return;
+  }
+  const notFinished=state.fixtures
+    .filter(function(f){return f.status==='SCHEDULED';})
+    .sort(function(a,b){return new Date(a.utcDate)-new Date(b.utcDate);});
+  const finished=state.fixtures
+    .filter(function(f){return f.status==='FINISHED';})
+    .sort(function(a,b){return new Date(b.utcDate)-new Date(a.utcDate);})
+    .slice(0,15);
+  let html='';
+  if(notFinished.length){
+    html+='<div class="section-label">UPCOMING</div>';
+    html+=notFinished.map(renderUpcomingFixture).join('');
+  }
+  if(finished.length){
+    html+='<div class="section-label" style="margin-top:16px">PAST RESULTS</div>';
+    html+=finished.map(renderPastFixture).join('');
+  }
+  el.innerHTML=html||'<div class="empty-state">No fixtures found</div>';
+}
+
+function renderUpcomingFixture(f){
+  const kickoff=new Date(f.utcDate);
+  const kickoffMs=kickoff.getTime();
+  const now=Date.now();
+  const kicked=now>=kickoffMs;
+  const betOpen=isBetOpen(f);
+  const bets=state.pendingBets[f.id]||[];
+  const alreadyScored=state.matches.some(function(m){return m.id===f.id;});
+  const dateStr=kickoff.toLocaleDateString('en-GB',{weekday:'short',month:'short',day:'numeric'});
+  const timeStr=kickoff.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+
+  let statusBadge='';
+  if(alreadyScored){
+    statusBadge='<span class="result-tag result-w">SCORED</span>';
+  }else if(kicked){
+    statusBadge='<span style="font-size:11px;color:var(--barca-gold);font-weight:600">ENTER RESULT</span>';
+  }else if(betOpen){
+    statusBadge='<span class="result-tag" style="background:rgba(237,187,0,0.2);color:var(--barca-gold)">BETS OPEN</span>';
+  }else{
+    const msUntilOpen=kickoffMs-3600000-now;
+    const hh=Math.floor(msUntilOpen/3600000);
+    const mm=Math.floor((msUntilOpen%3600000)/60000);
+    statusBadge='<span style="font-size:10px;color:var(--muted)">OPENS IN '+hh+'h '+mm+'m</span>';
+  }
+
+  let takenHtml='';
+  if(bets.length){
+    takenHtml='<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px">';
+    bets.forEach(function(b){
+      const p=state.players.find(function(x){return x.id===b.pid;});
+      if(p)takenHtml+='<span style="font-size:10px;padding:2px 8px;border-radius:12px;background:'+p.color+'22;color:'+p.color+';border:1px solid '+p.color+'44;font-weight:600">'+initials(p.name)+' '+b.h+'-'+b.a+'</span>';
+    });
+    takenHtml+='</div>';
+  }
+
+  let betFormHtml='';
+  if(betOpen&&!kicked&&!alreadyScored){
+    betFormHtml='<div style="margin-top:10px;border-top:1px solid var(--border);padding-top:10px">';
+    state.players.forEach(function(p){
+      const ex=bets.find(function(b){return b.pid===p.id;});
+      betFormHtml+='<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">';
+      betFormHtml+='<div class="avatar" style="width:26px;height:26px;font-size:10px;background:'+p.color+'22;color:'+p.color+';border:1px solid '+p.color+'44;flex-shrink:0">'+initials(p.name)+'</div>';
+      betFormHtml+='<input type="number" id="bh-'+f.id+'-'+p.id+'" min="0" max="20" placeholder="0"'+(ex?' value="'+ex.h+'"':'')+' class="score-input-sm" style="-moz-appearance:textfield">';
+      betFormHtml+='<span style="font-family:\'Bebas Neue\',sans-serif;font-size:20px;color:var(--muted)">-</span>';
+      betFormHtml+='<input type="number" id="ba-'+f.id+'-'+p.id+'" min="0" max="20" placeholder="0"'+(ex?' value="'+ex.a+'"':'')+' class="score-input-sm" style="-moz-appearance:textfield">';
+      betFormHtml+='<button class="btn-sm btn-primary" onclick="saveBet(\''+f.id+'\','+p.id+')" style="flex:1;font-size:12px;padding:7px 10px">'+(ex?'UPDATE':'BET')+'</button>';
+      betFormHtml+='</div>';
+    });
+    betFormHtml+='</div>';
+  }
+
+  let resultFormHtml='';
+  if(kicked&&!alreadyScored){
+    resultFormHtml='<div style="margin-top:10px;border-top:1px solid var(--border);padding-top:10px">';
+    resultFormHtml+='<div style="font-size:11px;color:var(--muted);margin-bottom:8px">'+bets.length+' bet'+(bets.length!==1?'s':'')+' placed</div>';
+    resultFormHtml+='<div style="display:flex;align-items:center;gap:6px">';
+    resultFormHtml+='<span style="font-size:11px;color:var(--muted);width:44px">BARÇA</span>';
+    resultFormHtml+='<input type="number" id="rh-'+f.id+'" min="0" max="20" placeholder="0" class="score-input-lg" style="-moz-appearance:textfield">';
+    resultFormHtml+='<span style="font-family:\'Bebas Neue\',sans-serif;font-size:22px;color:var(--muted)">-</span>';
+    resultFormHtml+='<input type="number" id="ra-'+f.id+'" min="0" max="20" placeholder="0" class="score-input-lg" style="-moz-appearance:textfield">';
+    resultFormHtml+='<button class="btn-sm btn-primary" onclick="scoreFixture(\''+f.id+'\')" style="flex:1;font-size:13px;padding:9px 10px">SCORE</button>';
+    resultFormHtml+='</div></div>';
+  }
+
+  return '<div class="match-row">'
+    +'<div class="match-header">'
+    +'<div><div class="match-label">'+(f.isHome?'🏠 ':'✈️ ')+'Barça vs '+f.opponent+'</div>'
+    +'<div class="match-date">'+f.competition+' · '+dateStr+' '+timeStr+'</div></div>'
+    +statusBadge+'</div>'
+    +takenHtml+betFormHtml+resultFormHtml
+    +'</div>';
+}
+
+function renderPastFixture(f){
+  const kickoff=new Date(f.utcDate);
+  const dateStr=kickoff.toLocaleDateString('en-GB',{month:'short',day:'numeric'});
+  const barcaGoals=f.score.barca;
+  const oppGoals=f.score.opp;
+  const alreadyScored=state.matches.some(function(m){return m.id===f.id;});
+  let scoreHtml='';
+  if(barcaGoals!==null&&oppGoals!==null){
+    const res=getResult(barcaGoals,oppGoals);
+    scoreHtml='<div style="display:flex;align-items:center;gap:8px;margin-top:4px">';
+    scoreHtml+='<span style="font-family:\'Bebas Neue\',sans-serif;font-size:20px;letter-spacing:1px">'+barcaGoals+' — '+oppGoals+'</span>';
+    scoreHtml+='<span class="result-tag '+res.cls+'">'+res.tag+'</span>';
+    if(alreadyScored){
+      scoreHtml+='<span style="font-size:11px;color:#00c864;margin-left:auto">✓ SCORED</span>';
+    }else{
+      scoreHtml+='<button class="btn-sm btn-primary" onclick="scoreFixtureFromResult(\''+f.id+'\','+barcaGoals+','+oppGoals+')" style="font-size:11px;padding:5px 10px;margin-left:auto">SCORE IT</button>';
+    }
+    scoreHtml+='</div>';
+  }
+  return '<div class="match-row">'
+    +'<div class="match-header">'
+    +'<div><div class="match-label">'+(f.isHome?'🏠 ':'✈️ ')+'Barça vs '+f.opponent+'</div>'
+    +'<div class="match-date">'+f.competition+' · '+dateStr+'</div></div>'
+    +'</div>'+scoreHtml+'</div>';
+}
+
+function saveBet(fid,pid){
+  const fixture=state.fixtures.find(function(f){return f.id===fid;});
+  if(!fixture||!isBetOpen(fixture)){toast('Betting window is closed!');return;}
+  const h=parseInt(document.getElementById('bh-'+fid+'-'+pid).value);
+  const a=parseInt(document.getElementById('ba-'+fid+'-'+pid).value);
+  if(isNaN(h)||isNaN(a)){toast('Enter a score!');return;}
+  const bets=state.pendingBets[fid]||[];
+  const taken=bets.find(function(b){return b.pid!==pid&&b.h===h&&b.a===a;});
+  if(taken){
+    const taker=state.players.find(function(p){return p.id===taken.pid;});
+    toast((taker?taker.name:'Someone')+' already picked '+h+'-'+a+'!');
+    return;
+  }
+  state.pendingBets[fid]=bets.filter(function(b){return b.pid!==pid;});
+  state.pendingBets[fid].push({pid,h,a});
+  save();
+  toast('Bet saved!');
+  renderFixtures();
+}
+
+function scoreFixture(fid){
+  const b=parseInt(document.getElementById('rh-'+fid).value);
+  const o=parseInt(document.getElementById('ra-'+fid).value);
+  if(isNaN(b)||isNaN(o)){toast('Enter the result!');return;}
+  applyFixtureScore(fid,b,o);
+}
+
+function scoreFixtureFromResult(fid,b,o){
+  if(state.matches.some(function(m){return m.id===fid;})){toast('Already scored!');return;}
+  applyFixtureScore(fid,b,o);
+}
+
+function applyFixtureScore(fid,barca,opp){
+  const fixture=state.fixtures.find(function(f){return f.id===fid;});
+  if(!fixture)return;
+  const bets=state.pendingBets[fid]||[];
+  const actRes=barca>opp?'W':barca===opp?'D':'L';
+  const allBets=state.players.map(function(p){
+    const bet=bets.find(function(b){return b.pid===p.id;});
+    return{pid:p.id,bet:bet?{h:bet.h,a:bet.a}:{default:true}};
+  });
+  const hasExact=allBets.some(function(b){return!b.bet.default&&b.bet.h===barca&&b.bet.a===opp;});
+  let minSq=Infinity;
+  if(!hasExact){
+    allBets.forEach(function(b){
+      if(!b.bet.default){const d=sqDist(b.bet.h,b.bet.a,barca,opp);if(d<minSq)minSq=d;}
+    });
+  }
+  const results=allBets.map(function(b){
+    if(!b.bet||b.bet.default){const pts=barca>opp?1:0;return{pid:b.pid,bet:b.bet,pts,type:pts?'sign':'miss'};}
+    const bh=b.bet.h,ba=b.bet.a;
+    if(bh===barca&&ba===opp)return{pid:b.pid,bet:b.bet,pts:4,type:'exact'};
+    if(!hasExact&&sqDist(bh,ba,barca,opp)===minSq)return{pid:b.pid,bet:b.bet,pts:2,type:'closest'};
+    const betRes=bh>ba?'W':bh===ba?'D':'L';
+    if(betRes===actRes)return{pid:b.pid,bet:b.bet,pts:1,type:'sign'};
+    return{pid:b.pid,bet:b.bet,pts:0,type:'miss'};
+  });
+  state.matches.push({
+    id:fid,
+    opponent:fixture.opponent,
+    competition:fixture.competition,
+    date:fixture.utcDate.split('T')[0],
+    barca,opp,results
+  });
+  save();
+  toast('Match scored! ⚽');
+  renderFixtures();
+  switchTab('history');
+}
+
+// ── HISTORY ───────────────────────────────────────────────
+function renderHistory(){
+  if(!state.matches.length){
+    document.getElementById('history-list').innerHTML='<div class="empty-state">No matches yet.<br>Score a fixture to get started!</div>';
+    return;
+  }
+  document.getElementById('history-list').innerHTML=[...state.matches].reverse().map(function(m){
+    const res=getResult(m.barca,m.opp);
+    const bets=m.results.map(function(r){
+      const p=state.players.find(function(x){return x.id===r.pid;});if(!p)return'';
+      const betStr=r.bet&&!r.bet.default?r.bet.h+'-'+r.bet.a:'sign';
+      let pc='pts-0',pl=r.pts+' pts';
+      if(r.pts===4){pc='pts-4';}
+      else if(r.pts===2){pc='pts-2';}
+      else if(r.pts===1){pc='pts-1';pl='1 pt';}
+      else if(r.pts===0){pl='0 pts';}
+      const rkey=m.id+'-'+r.pid;
+      const isEditingR=editingResultKey===rkey;
+      const ptsPart=isEditingR
+        ?'<input type="number" id="ri-'+rkey+'" value="'+r.pts+'" min="0" max="10" style="width:44px;text-align:center;font-family:\'Bebas Neue\',sans-serif;font-size:16px;padding:2px 4px;background:var(--surface2);border:1px solid var(--barca-gold);border-radius:6px;color:var(--text);outline:none;-moz-appearance:textfield">'
+          +'<button onclick="saveResultPts(\''+m.id+'\','+r.pid+')" style="background:var(--barca-gold);color:#000;border:none;border-radius:6px;padding:2px 7px;font-weight:700;font-size:13px;cursor:pointer;margin-left:3px">✓</button>'
+        :'<div class="pts-pill '+pc+'" style="cursor:pointer" onclick="editingResultKey=\''+rkey+'\';renderHistory()">'+pl+'</div>';
+      return'<div class="bet-row">'
+        +'<div class="avatar" style="width:22px;height:22px;font-size:9px;background:'+p.color+'22;color:'+p.color+';border:1px solid '+p.color+'44;flex-shrink:0">'+initials(p.name)+'</div>'
+        +'<div class="bet-name">'+p.name+'</div>'
+        +'<div class="bet-score">'+betStr+'</div>'
+        +ptsPart
+        +'</div>';
+    }).join('');
+    return'<div class="match-row">'
+      +'<div class="match-header">'
+      +'<div><div class="match-label">Barça vs '+m.opponent+'</div><div class="match-date">'+m.competition+' · '+m.date+'</div></div>'
+      +'<span class="result-tag '+res.cls+'">'+res.tag+'</span>'
+      +'</div>'
+      +'<div class="score-display">⚽ '+m.barca+' — '+m.opp+'</div>'
+      +'<div style="margin-top:10px">'+bets+'</div>'
+      +'<button class="btn-sm btn-ghost" onclick="deleteMatch(\''+m.id+'\')" style="width:100%;margin-top:10px;padding:8px;font-size:12px">DELETE MATCH</button>'
+      +'</div>';
+  }).join('');
+}
+
+
+function saveResultPts(mid,pid){
+  const rkey=mid+'-'+pid;
+  const val=parseInt(document.getElementById('ri-'+rkey).value);
+  if(isNaN(val)||val<0){toast('Enter valid points');return;}
+  const m=state.matches.find(function(x){return x.id===mid;});
+  if(m){const r=m.results.find(function(x){return x.pid===pid;});if(r)r.pts=val;save();}
+  editingResultKey=null;
+  renderHistory();
+}
+
+function deleteMatch(id){
+  if(!confirm('Delete this match?'))return;
+  state.matches=state.matches.filter(function(m){return m.id!==id;});
+  save();renderHistory();
+}
+
+// ── SETUP ─────────────────────────────────────────────────
+function renderSetup(){
+  document.getElementById('player-setup-list').innerHTML=state.players.map(function(p){
+    return'<div class="setup-player">'
+      +'<div class="avatar" style="background:'+p.color+'22;color:'+p.color+';border:1.5px solid '+p.color+'66;flex-shrink:0">'+initials(p.name)+'</div>'
+      +'<span>'+p.name+'</span>'
+      +'<button class="btn-sm btn-danger" onclick="removePlayer('+p.id+')">✕</button>'
+      +'</div>';
+  }).join('');
+  document.getElementById('color-picker').innerHTML=COLORS.map(function(c,i){
+    return'<div class="color-dot'+(i===selectedColorIdx?' selected':'')+'" style="background:'+c.hex+'" onclick="selectColor('+i+')"></div>';
+  }).join('');
+  document.getElementById('token-list').innerHTML=state.players.map(function(p){
+    return'<div style="margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--border)">'
+      +'<div style="font-size:11px;font-weight:600;color:var(--muted);margin-bottom:6px;letter-spacing:.5px">'+p.name.toUpperCase()+'</div>'
+      +'<div class="token-row">'
+      +'<div class="token-name">Stink token (copy once)</div>'
+      +'<div class="token-badge '+(p.tokens.stink?'':'token-used')+'">'+(p.tokens.stink?'AVAILABLE':'USED')+'</div>'
+      +'<button class="btn-sm btn-ghost" onclick="toggleToken('+p.id+',\'stink\')" style="font-size:11px;padding:3px 10px">'+(p.tokens.stink?'Use':'Restore')+'</button>'
+      +'</div>'
+      +'<div class="token-row">'
+      +'<div class="token-name">Diarrhea token (copy ongoing)</div>'
+      +'<div class="token-badge '+(p.tokens.diarrhea?'':'token-used')+'">'+(p.tokens.diarrhea?'AVAILABLE':'USED')+'</div>'
+      +'<button class="btn-sm btn-ghost" onclick="toggleToken('+p.id+',\'diarrhea\')" style="font-size:11px;padding:3px 10px">'+(p.tokens.diarrhea?'Use':'Restore')+'</button>'
+      +'</div>'
+      +'</div>';
+  }).join('');
+}
+
+let selectedColorIdx=0;
+function selectColor(i){
+  selectedColorIdx=i;
+  document.querySelectorAll('.color-dot').forEach(function(d,idx){d.classList.toggle('selected',idx===i);});
+}
+function addPlayer(){
+  const name=document.getElementById('new-player-name').value.trim();
+  if(!name){toast('Enter a name');return;}
+  if(state.players.length>=8){toast('Max 8 players');return;}
+  state.players.push({id:state.nextId++,name,color:COLORS[selectedColorIdx].hex,tokens:{stink:true,diarrhea:true}});
+  document.getElementById('new-player-name').value='';
+  save();renderSetup();toast(name+' added!');
+}
+function removePlayer(id){
+  if(!confirm('Remove this player?'))return;
+  state.players=state.players.filter(function(p){return p.id!==id;});
+  save();renderSetup();
+}
+function toggleToken(pid,type){
+  const p=state.players.find(function(x){return x.id===pid;});
+  if(p){p.tokens[type]=!p.tokens[type];save();renderSetup();}
+}
+function resetSeason(){
+  if(!confirm('Reset ALL season data? This cannot be undone!'))return;
+  state.matches=[];
+  state.pendingBets={};
+  state.players.forEach(function(p){p.tokens={stink:true,diarrhea:true};});
+  save();switchTab('leaderboard');toast('Season reset!');
+}
+renderLeaderboard();
+</script>
+</body>
+</html>

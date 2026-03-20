@@ -149,6 +149,16 @@
 
 <div class="toast" id="toast"></div>
 
+<!-- loading overlay -->
+<div id="fb-loading" style="position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:999;gap:14px">
+  <div style="font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:3px;color:var(--barca-gold)">VISCA BARCA</div>
+  <div style="width:36px;height:36px;border:3px solid var(--border);border-top-color:var(--barca-gold);border-radius:50%;animation:spin .8s linear infinite"></div>
+</div>
+<style>@keyframes spin{to{transform:rotate(360deg)}}</style>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+
 <script>
 const COLORS=[
   {hex:'#004D98'},{hex:'#A50044'},{hex:'#EDBB00'},
@@ -157,7 +167,21 @@ const COLORS=[
 ];
 const BARCA_ESPN_ID='83';
 
-let state=JSON.parse(localStorage.getItem('viscabarca2')||'null')||{
+// ── Firebase ──────────────────────────────────────────────
+const firebaseConfig={
+  apiKey:'AIzaSyDiX-91WHZP3VX117H8-jZ1UxdZGC1GEtA',
+  authDomain:'visca-barca-cd971.firebaseapp.com',
+  databaseURL:'https://visca-barca-cd971-default-rtdb.europe-west1.firebasedatabase.app',
+  projectId:'visca-barca-cd971',
+  storageBucket:'visca-barca-cd971.firebasestorage.app',
+  messagingSenderId:'836610815778',
+  appId:'1:836610815778:web:938afe66033ba5519d977b'
+};
+firebase.initializeApp(firebaseConfig);
+const fbDb=firebase.database();
+const stateRef=fbDb.ref('viscabarca2');
+
+const DEFAULT_STATE={
   players:[
     {id:1,name:'Ofek',color:'#004D98',tokens:{stink:true,diarrhea:true}},
     {id:2,name:'Roei',color:'#A50044',tokens:{stink:true,diarrhea:true}},
@@ -166,14 +190,44 @@ let state=JSON.parse(localStorage.getItem('viscabarca2')||'null')||{
   matches:[],
   nextId:4
 };
-if(!state.fixtures)state.fixtures=[];
-if(!state.pendingBets)state.pendingBets={};
-state.players.forEach(function(p){if(p.bonusPts==null)p.bonusPts=0;});
+
+let state=null;
+let _currentTab='leaderboard';
+let _appReady=false;
+
+function _normalizeState(s){
+  if(!s.fixtures)s.fixtures=[];
+  if(!s.pendingBets)s.pendingBets={};
+  s.players.forEach(function(p){if(p.bonusPts==null)p.bonusPts=0;});
+  return s;
+}
+
+function renderCurrentTab(){
+  if(_currentTab==='leaderboard')renderLeaderboard();
+  else if(_currentTab==='fixtures')renderFixtures();
+  else if(_currentTab==='history')renderHistory();
+  else if(_currentTab==='setup')renderSetup();
+}
+
+// Real-time listener — handles both initial load and live updates
+stateRef.on('value',function(snap){
+  const remote=snap.val();
+  state=_normalizeState(remote||JSON.parse(JSON.stringify(DEFAULT_STATE)));
+  if(!_appReady){
+    _appReady=true;
+    document.getElementById('fb-loading').style.display='none';
+    switchTab('leaderboard');
+  } else {
+    editingPlayerId=null;
+    editingResultKey=null;
+    renderCurrentTab();
+  }
+});
 
 let editingPlayerId=null;
 let editingResultKey=null; // "matchId-pid"
 
-function save(){localStorage.setItem('viscabarca2',JSON.stringify(state))}
+function save(){stateRef.set(state);}
 function initials(n){return n.slice(0,2).toUpperCase()}
 function getResult(b,o){
   if(b>o)return{tag:'W',cls:'result-w'};
@@ -193,6 +247,7 @@ function isBetOpen(f){
 }
 
 function switchTab(tab){
+  _currentTab=tab;
   const tabs=['leaderboard','fixtures','history','setup'];
   document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',tabs[i]===tab));
   document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
@@ -642,7 +697,6 @@ function resetSeason(){
   state.players.forEach(function(p){p.tokens={stink:true,diarrhea:true};});
   save();switchTab('leaderboard');toast('Season reset!');
 }
-renderLeaderboard();
 </script>
 </body>
 </html>

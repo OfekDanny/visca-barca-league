@@ -197,8 +197,15 @@ let _appReady=false;
 
 function _normalizeState(s){
   if(!s.fixtures)s.fixtures=[];
+  if(!s.matches)s.matches=[];
   if(!s.pendingBets)s.pendingBets={};
+  if(!s.players||!Array.isArray(s.players))s.players=s.players?Object.values(s.players):DEFAULT_STATE.players.map(function(p){return Object.assign({},p);});
   s.players.forEach(function(p){if(p.bonusPts==null)p.bonusPts=0;});
+  s.fixtures.forEach(function(f){
+    if(!f.score)f.score={barca:null,opp:null};
+    if(f.score.barca===undefined)f.score.barca=null;
+    if(f.score.opp===undefined)f.score.opp=null;
+  });
   return s;
 }
 
@@ -217,6 +224,7 @@ stateRef.on('value',function(snap){
     _appReady=true;
     document.getElementById('fb-loading').style.display='none';
     switchTab('leaderboard');
+    if(!state.fixtures.length)fetchFixtures();
   } else {
     editingPlayerId=null;
     editingResultKey=null;
